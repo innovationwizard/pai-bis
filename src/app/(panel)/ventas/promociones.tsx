@@ -102,9 +102,9 @@ function Columns({
             aria-label={`${column.name}: ${text}`}
             onClick={() => onOpen(column)}
           >
-            <span className={band.ogColBody}>
-              <span className={band.ogPlotWrap}>
-                <span className={band.ogPlot}>
+            <div className={band.ogColBody}>
+              <div className={band.ogPlotWrap}>
+                <div className={band.ogPlot}>
                   <span className={band.ogNum} style={{ bottom: `calc(${height}% + 2px)` }}>{text}</span>
                   <span
                     className={`${band.ogBar} ${series === "q" ? chrome.seriesQ : ""}`}
@@ -112,9 +112,9 @@ function Columns({
                     data-series={series}
                     style={{ height: `${height}%` }}
                   />
-                </span>
-              </span>
-            </span>
+                </div>
+              </div>
+            </div>
             <span className={band.ogName}>{column.name}</span>
           </button>
         );
