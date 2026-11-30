@@ -173,17 +173,18 @@ export function ControlDescuentos({
 
   return (
     <section id="descuentos" className={band.block} aria-labelledby="vt-descuentos-title">
-      <h2 id="vt-descuentos-title" className={chrome.title}>Control de descuentos</h2>
+      <div className={chrome.titleRow}>
+        <h2 id="vt-descuentos-title" className={chrome.title}>Control de descuentos</h2>
+        {board ? (
+          <div className={chrome.toggle} role="group" aria-label="Unidades o quetzales">
+            <button type="button" aria-pressed={series === "u"} onClick={() => choose("u")}>U</button>
+            <button type="button" aria-pressed={series === "q"} onClick={() => choose("q")}>Q</button>
+          </div>
+        ) : null}
+      </div>
       {vista?.notice ? <p className={chrome.notice}>{vista.notice}</p> : null}
       {!board ? pending : (
-        <>
-          <div className={chrome.toggleRow}>
-            <div className={chrome.toggle} role="group" aria-label="Unidades o quetzales">
-              <button type="button" aria-pressed={series === "u"} onClick={() => choose("u")}>U</button>
-              <button type="button" aria-pressed={series === "q"} onClick={() => choose("q")}>Q</button>
-            </div>
-          </div>
-          <div className={band.fold}>
+        <div className={band.fold}>
             <div className={`${band.top} ${band.overview}`}>
               <div className={band.rail}>
                 <div className={band.kpi}>
@@ -262,7 +263,6 @@ export function ControlDescuentos({
               </div>
             ) : null}
           </div>
-        </>
       )}
       {proof ? (
         <div className={chrome.proof} role="dialog" aria-label="Líneas">

@@ -152,17 +152,18 @@ export function Desistimientos({
 
   return (
     <section id="desistimientos" className={band.block} aria-labelledby="vt-desist-title">
-      <h2 id="vt-desist-title" className={local.title}>Desistimientos</h2>
+      <div className={local.titleRow}>
+        <h2 id="vt-desist-title" className={local.title}>Desistimientos</h2>
+        {board ? (
+          <div className={local.toggle} role="group" aria-label="Unidades o quetzales">
+            <button type="button" aria-pressed={series === "u"} onClick={() => choose("u")}>U</button>
+            <button type="button" aria-pressed={series === "q"} onClick={() => choose("q")}>Q</button>
+          </div>
+        ) : null}
+      </div>
       {vista?.notice ? <p className={local.notice}>{vista.notice}</p> : null}
       {!board ? pending : (
-        <>
-          <div className={local.toggleRow}>
-            <div className={local.toggle} role="group" aria-label="Unidades o quetzales">
-              <button type="button" aria-pressed={series === "u"} onClick={() => choose("u")}>U</button>
-              <button type="button" aria-pressed={series === "q"} onClick={() => choose("q")}>Q</button>
-            </div>
-          </div>
-          <div className={band.fold}>
+        <div className={band.fold}>
             <div className={`${band.top} ${band.overview}`}>
               <div className={band.rail}>
                 <div className={band.kpi}>
@@ -236,7 +237,6 @@ export function Desistimientos({
               </div>
             ) : null}
           </div>
-        </>
       )}
       {proof ? (
         <div className={local.proof} role="dialog" aria-label="Casos">

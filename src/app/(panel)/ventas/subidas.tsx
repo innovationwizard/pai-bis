@@ -166,16 +166,17 @@ export function ControlSubidas({
 
   return (
     <section id="subidas-de-precios" className={band.block} aria-labelledby="vt-subidas-title">
-      <h2 id="vt-subidas-title" className={local.title}>Control de subidas de precios</h2>
-      {!board ? pending : (
-        <>
-          <div className={local.toggleRow}>
-            <div className={local.toggle} role="group" aria-label="Unidades o quetzales">
-              <button type="button" aria-pressed={series === "u"} onClick={() => choose("u")}>U</button>
-              <button type="button" aria-pressed={series === "q"} onClick={() => choose("q")}>Q</button>
-            </div>
+      <div className={local.titleRow}>
+        <h2 id="vt-subidas-title" className={local.title}>Control de subidas de precios</h2>
+        {board ? (
+          <div className={local.toggle} role="group" aria-label="Unidades o quetzales">
+            <button type="button" aria-pressed={series === "u"} onClick={() => choose("u")}>U</button>
+            <button type="button" aria-pressed={series === "q"} onClick={() => choose("q")}>Q</button>
           </div>
-          <div className={band.fold}>
+        ) : null}
+      </div>
+      {!board ? pending : (
+        <div className={band.fold}>
             <div className={`${band.top} ${band.overview}`}>
               <div className={band.rail}>
                 <div className={band.kpi}>
@@ -249,7 +250,6 @@ export function ControlSubidas({
               </div>
             ) : null}
           </div>
-        </>
       )}
       {proof ? (
         <div className={local.proof} role="dialog" aria-label="Subidas">
