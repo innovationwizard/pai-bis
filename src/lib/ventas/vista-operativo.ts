@@ -656,7 +656,7 @@ function missingName(label: string): boolean {
 }
 
 function placementTower(unit: AvailabilityUnit): { id: string; name: string } {
-  if (hiddenSaleTower(unit) || missingName(unit.towerName)) return { id: "", name: "" };
+  if (missingName(unit.towerName)) return { id: "", name: "" };
   return { id: unit.towerId, name: unit.towerName.trim() };
 }
 
@@ -923,7 +923,7 @@ async function buildModeloSplit(
         unit: placed.code || sale?.canonical || "",
       };
     }
-    const namedTower = missingName(towerName) || (slug === "santa-elena" && foldTower(towerName) === "principal")
+    const namedTower = missingName(towerName)
       ? { id: "", name: "" }
       : { id: sale?.towerId ?? "", name: towerName.trim() };
     const model = hardcoded || modelFromDim(slug, sale ? (dims.models.get(sale.modelId) ?? "") : "");
