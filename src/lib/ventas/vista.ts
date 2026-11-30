@@ -36,7 +36,6 @@ import { buildStockVista, isStockSection } from "./vista-operativo";
 
 const PAGE = 1000;
 const CAP = 5000;
-const LIST_CAP = 300;
 const CACHE_MS = 30_000;
 const DIM_MS = 5 * 60_000;
 const NO_SALES = "Este periodo todavía no tiene ventas.";
@@ -488,7 +487,7 @@ function linesOf(sales: Sale[], losses: Sale[], dims: Dims): { lines: SaleLine[]
     ...losses.flatMap((sale) => (sale.lostOn ? [toLine(sale, "desistimiento", sale.lostOn, dims)] : [])),
   ];
   rows.sort((a, b) => b.day.localeCompare(a.day) || a.project.localeCompare(b.project, "es"));
-  return { lines: rows.slice(0, LIST_CAP), total: rows.length };
+  return { lines: rows, total: rows.length };
 }
 
 function scopedCells(cells: TargetCell[], filters: Filters, months: string[]): TargetCell[] {

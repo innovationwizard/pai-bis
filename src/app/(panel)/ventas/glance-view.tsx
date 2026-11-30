@@ -684,7 +684,6 @@ function DrillDrawer({ vista, drill, onClose }: { vista: VentasVista; drill: Dri
     <Overlay title={drill.label} onClose={onClose}>
       <p className="op-note">
         {count(rows.length)} en esta lista. {count(vista.listTotal)} en el periodo.
-        {vista.listShown < vista.listTotal ? " La lista muestra las más recientes." : ""}
       </p>
       <div className="op-modal-scroll" style={{ maxHeight: "65vh" }}>
         <table>

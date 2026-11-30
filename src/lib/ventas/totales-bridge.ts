@@ -7,8 +7,6 @@ import type { BlockerRow, Freshness, FunnelStage, StageDeal } from "./vista-type
 const PAGE = 1000;
 const CAP = 8000;
 const CHUNK = 80;
-const DEAL_CAP = 200;
-const BLOCK_CAP = 400;
 
 export type BridgeSale = {
   dealId: string;
@@ -406,10 +404,6 @@ function emptyStage(
   };
 }
 
-function pack(rows: StageDeal[]): { rows: StageDeal[]; total: number } {
-  return { rows: rows.slice(0, DEAL_CAP), total: rows.length };
-}
-
 export async function loadTotalesBridge(input: {
   range: DateWindow;
   prior: DateWindow | null;
@@ -715,33 +709,27 @@ export async function loadTotalesBridge(input: {
       gtq: null,
     }));
 
-  const reservasPacked = pack(reservaRows);
-  const promesasPacked = pack(promesaRows);
-  const recibosPacked = pack(reciboRows);
-  const netasPacked = pack(netaRows);
-  const droppedPromesas = pack([...orphanDropped, ...droppedFrom(reservaDealIds, promesaIds, (id) => reservasNow.find((activity) => activity.dealId === id)?.day ?? null, "cae-promesa")]);
-  const enteredPromesas = pack(droppedFrom(promesaIds, reservaDealIds, (id) => promesasNow.find((row) => row.deal.id === id)?.day ?? null, "entra-promesa"));
-  const droppedRecibos = pack(droppedFrom(promesaIds, reciboIds, (id) => promesasNow.find((row) => row.deal.id === id)?.day ?? null, "cae-recibo"));
-  const enteredRecibos = pack(droppedFrom(reciboIds, promesaIds, (id) => recibosNow.find((gate) => gate.dealId === id)?.day ?? null, "entra-recibo"));
-  const droppedNetas = pack(droppedFrom(reciboIds, soldIds, (id) => recibosNow.find((gate) => gate.dealId === id)?.day ?? null, "cae-neta"));
-  const enteredNetas = pack(
-    input.sales
-      .filter((sale) => !reciboIds.has(sale.dealId))
-      .map((sale) => {
-        const deal = deals.get(sale.dealId);
-        const unit = units.get(sale.unitId) ?? null;
-        return {
-          key: `entra-neta:${sale.dealId}`,
-          unit: unitLabel(unit),
-          deal: deal?.pipedriveId ? `Trato ${deal.pipedriveId}` : "Sin trato",
-          project: names.project(sale.projectId),
-          asesor: names.asesor(sale.asesorId),
-          day: sale.saleOn,
-          gtq: sale.valueGtq,
-        };
-      })
-      .sort(byDay),
-  );
+  const droppedPromesas = [...orphanDropped, ...droppedFrom(reservaDealIds, promesaIds, (id) => reservasNow.find((activity) => activity.dealId === id)?.day ?? null, "cae-promesa")];
+  const enteredPromesas = droppedFrom(promesaIds, reservaDealIds, (id) => promesasNow.find((row) => row.deal.id === id)?.day ?? null, "entra-promesa");
+  const droppedRecibos = droppedFrom(promesaIds, reciboIds, (id) => promesasNow.find((row) => row.deal.id === id)?.day ?? null, "cae-recibo");
+  const enteredRecibos = droppedFrom(reciboIds, promesaIds, (id) => recibosNow.find((gate) => gate.dealId === id)?.day ?? null, "entra-recibo");
+  const droppedNetas = droppedFrom(reciboIds, soldIds, (id) => recibosNow.find((gate) => gate.dealId === id)?.day ?? null, "cae-neta");
+  const enteredNetas = input.sales
+    .filter((sale) => !reciboIds.has(sale.dealId))
+    .map((sale) => {
+      const deal = deals.get(sale.dealId);
+      const unit = units.get(sale.unitId) ?? null;
+      return {
+        key: `entra-neta:${sale.dealId}`,
+        unit: unitLabel(unit),
+        deal: deal?.pipedriveId ? `Trato ${deal.pipedriveId}` : "Sin trato",
+        project: names.project(sale.projectId),
+        asesor: names.asesor(sale.asesorId),
+        day: sale.saleOn,
+        gtq: sale.valueGtq,
+      };
+    })
+    .sort(byDay);
 
   const funnel: FunnelStage[] = [
     {
@@ -751,8 +739,8 @@ export async function loadTotalesBridge(input: {
       priorCount: input.prior ? reservasPrior.length : null,
       priorGtq: input.prior ? sumGtq([...priorReservaIds].map((id) => deals.get(id)?.valueGtq ?? null)) : null,
       priorByProject: input.prior ? priorReservasByProject(reservasPrior, deals) : null,
-      deals: reservasPacked.rows,
-      listTotal: reservasPacked.total,
+      deals: reservaRows,
+      listTotal: reservaRows.length,
     },
     {
       ...emptyStage("promesas", "Promesas firmadas", "Pipedrive", "tratos"),
@@ -760,46 +748,46 @@ export async function loadTotalesBridge(input: {
       gtq: sumGtq(promesasNow.map((row) => row.deal.valueGtq)),
       priorCount: input.prior ? promesasPrior.length : null,
       conversion: conversion(promesasNow.length, reservasNow.length),
-      deals: promesasPacked.rows,
-      dropped: droppedPromesas.rows,
-      entered: enteredPromesas.rows,
+      deals: promesaRows,
+      dropped: droppedPromesas,
+      entered: enteredPromesas,
       droppedTitle: "Tenían reserva en el periodo y no tienen la promesa firmada en el periodo",
       enteredTitle: "La promesa cae en el periodo y la reserva no",
-      listTotal: promesasPacked.total,
-      droppedTotal: droppedPromesas.total,
-      enteredTotal: enteredPromesas.total,
+      listTotal: promesaRows.length,
+      droppedTotal: droppedPromesas.length,
+      enteredTotal: enteredPromesas.length,
     },
     {
       ...emptyStage("recibos", "Recibos publicados", "Odoo", "recibos"),
       count: recibosNow.length,
       priorCount: input.prior ? recibosPrior.length : null,
       conversion: conversion(recibosNow.length, promesasNow.length),
-      deals: recibosPacked.rows,
-      dropped: droppedRecibos.rows,
-      entered: enteredRecibos.rows,
+      deals: reciboRows,
+      dropped: droppedRecibos,
+      entered: enteredRecibos,
       droppedTitle: "Tenían promesa firmada en el periodo y no tienen el primer recibo publicado en el periodo",
       enteredTitle: "El primer recibo cae en el periodo y la promesa no",
-      listTotal: recibosPacked.total,
-      droppedTotal: droppedRecibos.total,
-      enteredTotal: enteredRecibos.total,
+      listTotal: reciboRows.length,
+      droppedTotal: droppedRecibos.length,
+      enteredTotal: enteredRecibos.length,
     },
     {
       ...emptyStage("netas", "Ventas netas", "Pipedrive + Odoo", "tratos"),
       count: input.netUnits,
       gtq: input.netGtq,
       conversion: conversion(input.netUnits, recibosNow.length),
-      deals: netasPacked.rows,
-      dropped: droppedNetas.rows,
-      entered: enteredNetas.rows,
+      deals: netaRows,
+      dropped: droppedNetas,
+      entered: enteredNetas,
       droppedTitle: "Tenían el primer recibo publicado en el periodo y no son venta neta",
       enteredTitle: "Son venta neta y el primer recibo no cae en el periodo",
       footnote:
         input.lossCount > 0
           ? `El número es el neto: ${plural(input.sales.length, "venta", "ventas")} menos ${plural(input.lossCount, "desistimiento", "desistimientos")}.`
           : null,
-      listTotal: netasPacked.total,
-      droppedTotal: droppedNetas.total,
-      enteredTotal: enteredNetas.total,
+      listTotal: netaRows.length,
+      droppedTotal: droppedNetas.length,
+      enteredTotal: enteredNetas.length,
     },
   ];
 
@@ -821,7 +809,7 @@ export async function loadTotalesBridge(input: {
   return {
     freshness,
     funnel,
-    blockers: blockers.slice(0, BLOCK_CAP),
+    blockers,
     blockerTotal: blockers.length,
     notice: notices.length ? [...new Set(notices)].join(" ") : null,
   };
