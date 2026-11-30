@@ -562,14 +562,14 @@ export default function CommandCenter() {
         pending={<StatusLine section="promociones" errors={errors} busy={busy} />}
       />
       <hr className="op-filter-rule vc-band-rule" />
-      <ReferidosBand
-        vista={vistaOf(vistas, "control-referidos")}
-        pending={<StatusLine section="control-referidos" errors={errors} busy={busy} />}
-      />
-      <hr className="op-filter-rule vc-band-rule" />
       <ControlCasos
         vista={vistaOf(vistas, "ff-y-casos-especiales")}
         pending={<StatusLine section="ff-y-casos-especiales" errors={errors} busy={busy} />}
+      />
+      <hr className="op-filter-rule vc-band-rule" />
+      <ReferidosBand
+        vista={vistaOf(vistas, "control-referidos")}
+        pending={<StatusLine section="control-referidos" errors={errors} busy={busy} />}
       />
       {/* Outside the 14 Operativo items: exception table and line-level sales list.
       <hr className="op-filter-rule vc-band-rule" />
