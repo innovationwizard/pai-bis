@@ -521,6 +521,12 @@ export default function CommandCenter() {
       />
       <hr className="op-filter-rule vc-band-rule" />
 
+      <TasaBand
+        vista={tasa}
+        pending={<StatusLine section="tasa-de-conversion" errors={errors} busy={busy} />}
+      />
+      <hr className="op-filter-rule vc-band-rule" />
+
       <section id="status-de-ventas" aria-label="Status de ventas">
         <article className="vc-card">
           <StatusLifetime
@@ -536,14 +542,14 @@ export default function CommandCenter() {
         pending={<StatusLine section="valor-del-proyecto" errors={errors} busy={busy} />}
       />
       <hr className="op-filter-rule vc-band-rule" />
+      <ControlSubidas
+        vista={vistaOf(vistas, "subidas-de-precios")}
+        pending={<StatusLine section="subidas-de-precios" errors={errors} busy={busy} />}
+      />
+      <hr className="op-filter-rule vc-band-rule" />
       <Desistimientos
         vista={vistaOf(vistas, "desistimientos")}
         pending={<StatusLine section="desistimientos" errors={errors} busy={busy} />}
-      />
-      <hr className="op-filter-rule vc-band-rule" />
-      <TasaBand
-        vista={tasa}
-        pending={<StatusLine section="tasa-de-conversion" errors={errors} busy={busy} />}
       />
       <hr className="op-filter-rule vc-band-rule" />
       <ControlDescuentos
@@ -551,14 +557,9 @@ export default function CommandCenter() {
         pending={<StatusLine section="descuentos" errors={errors} busy={busy} />}
       />
       <hr className="op-filter-rule vc-band-rule" />
-      <ControlSubidas
-        vista={vistaOf(vistas, "subidas-de-precios")}
-        pending={<StatusLine section="subidas-de-precios" errors={errors} busy={busy} />}
-      />
-      <hr className="op-filter-rule vc-band-rule" />
-      <ControlCasos
-        vista={vistaOf(vistas, "ff-y-casos-especiales")}
-        pending={<StatusLine section="ff-y-casos-especiales" errors={errors} busy={busy} />}
+      <ControlPromociones
+        vista={vistaOf(vistas, "promociones")}
+        pending={<StatusLine section="promociones" errors={errors} busy={busy} />}
       />
       <hr className="op-filter-rule vc-band-rule" />
       <ReferidosBand
@@ -566,9 +567,9 @@ export default function CommandCenter() {
         pending={<StatusLine section="control-referidos" errors={errors} busy={busy} />}
       />
       <hr className="op-filter-rule vc-band-rule" />
-      <ControlPromociones
-        vista={vistaOf(vistas, "promociones")}
-        pending={<StatusLine section="promociones" errors={errors} busy={busy} />}
+      <ControlCasos
+        vista={vistaOf(vistas, "ff-y-casos-especiales")}
+        pending={<StatusLine section="ff-y-casos-especiales" errors={errors} busy={busy} />}
       />
       {/* Outside the 14 Operativo items: exception table and line-level sales list.
       <hr className="op-filter-rule vc-band-rule" />
