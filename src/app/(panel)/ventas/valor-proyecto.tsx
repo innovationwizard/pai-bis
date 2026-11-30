@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { guatemalaToday } from "@/lib/ventas/period";
-import type { ValorPoint, ValorProject, ValorVista } from "@/lib/ventas/vista-types";
+import type { ValorPoint, ValorProject, ValorTower, ValorVista } from "@/lib/ventas/vista-types";
 import band from "./landing-blocks.module.css";
 import { MasterTowerDatesButton } from "./master-tower-dates";
 import local from "./valor-proyecto.module.css";
@@ -11,6 +11,10 @@ import local from "./valor-proyecto.module.css";
 const PLOT_TOP = 16;
 const AXIS_HEIGHT = 32;
 const AXIS_MARGIN = 8;
+const SANTA_ELENA = "santa-elena";
+const SANTA_ELENA_RATE = 7.8;
+const BOSQUE = "bosque-las-tapias";
+const STALE_BOSQUE = "2026-11-27";
 
 const moneyFormat = new Intl.NumberFormat("es-GT", {
   style: "currency",
@@ -36,9 +40,6 @@ const exactUsd = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
-const VALUE_RULE =
-  "Cada punto usa appreciation_total cuando el dato viene y es distinto de increment_amount; si no, usa increment_amount.";
-
 type ChartPoint = {
   key: string;
   label: string;
@@ -46,7 +47,12 @@ type ChartPoint = {
   gtq: number;
 };
 
-type PlacedPoint = ChartPoint & { t: number };
+type BuiltSeries = {
+  points: ChartPoint[];
+  opening: number;
+  ledger: number;
+  list: number;
+};
 
 type Tip = {
   key: string;
@@ -84,38 +90,12 @@ function domainOf(values: readonly number[]): [number, number] {
 }
 
 function reserve(text: string): number {
-  return Math.ceil(text.length * 8) + 10;
+  return Math.ceil(text.length * 7.2) + 16;
 }
 
 function scopeSentence(projects: readonly ValorProject[]): string {
   const names = projects.map((project) => project.label).join(", ");
   return `Proyectos: ${names || "ninguno"}. Periodo, asesor y modelo no entran en este número.`;
-}
-
-const SANTA_ELENA = "santa-elena";
-const SANTA_ELENA_RATE = 7.8;
-
-function currencyNote(projects: readonly ValorProject[]): string {
-  const santa = projects.some((project) => project.slug === SANTA_ELENA && project.history.length > 0);
-  if (!santa) return "";
-  return " Santa Elena se multiplica por 7.8 antes de sumarse.";
-}
-
-function missingNote(projects: readonly ValorProject[]): string {
-  const missing = projects.filter((project) => project.history.length === 0).map((project) => project.label);
-  if (missing.length === 0) return "";
-  return ` Sin registros: ${missing.join(", ")}.`;
-}
-
-function aggregateCurrency(projects: readonly ValorProject[]): string {
-  const codes = new Set(
-    projects
-      .filter((project) => project.history.length > 0)
-      .map((project) => (project.slug === SANTA_ELENA ? "GTQ" : project.currency)),
-  );
-  if (codes.size === 1) return [...codes][0] ?? "GTQ";
-  if (codes.size === 0) return "GTQ";
-  return "MIXED";
 }
 
 function orderedHistory(history: readonly ValorPoint[]): ValorPoint[] {
@@ -129,27 +109,19 @@ function dottedDay(iso: string): string {
   return `${date}.${month}.${year}`;
 }
 
-function earliestIso(dates: readonly string[]): string {
-  let best = "";
-  for (const day of dates) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
-    if (!best || day < best) best = day;
-  }
-  return best;
-}
-
-function openingValue(project: ValorProject): number | null {
-  return project.openingFha;
+function axisDay(iso: string): string {
+  const day = iso.slice(0, 10);
+  const [year, month, date] = day.split("-");
+  if (!year || !month || !date) return day;
+  return `${date}.${month}.${year.slice(2)}`;
 }
 
 function currentValue(project: ValorProject): number {
   return project.currency === "USD" ? project.listUsd : project.listGtq;
 }
 
-type Plotted = { key: string; date: string; label: string; gtq: number };
-
-function sameMoney(left: number, right: number): boolean {
-  return Math.round(left * 100) === Math.round(right * 100);
+function isLevel(point: ValorPoint): boolean {
+  return point.increment === 0 && point.appreciation != null;
 }
 
 function stepAmount(point: ValorPoint): number {
@@ -157,160 +129,180 @@ function stepAmount(point: ValorPoint): number {
   return point.increment;
 }
 
-function plotted(project: ValorProject, today: string): Plotted[] {
-  const opening = openingValue(project) ?? 0;
-  const current = currentValue(project);
-  const ordered = orderedHistory(project.history);
-  const openingDate = ordered[0]?.date || earliestIso([project.bornOn]);
-  const points: Plotted[] = [];
-  if (openingDate) {
-    points.push({
-      key: `${project.slug}:inicio`,
-      date: openingDate,
-      label: dottedDay(openingDate),
-      gtq: opening,
-    });
+function staleBosque(slug: string, point: ValorPoint): boolean {
+  return slug === BOSQUE && point.date.slice(0, 10) === STALE_BOSQUE && point.notes.trim() === "Valor actual";
+}
+
+function usableHistory(slug: string, history: readonly ValorPoint[]): ValorPoint[] {
+  return orderedHistory(history.filter((point) => !staleBosque(slug, point)));
+}
+
+function rowsFor(project: ValorProject, tower: ValorTower | null): ValorPoint[] {
+  if (!tower) return usableHistory(project.slug, project.history);
+  const own = usableHistory(project.slug, tower.history);
+  if (own.length > 0) return own;
+  if (project.towers.length <= 1) return usableHistory(project.slug, project.history);
+  return [];
+}
+
+function buildSeries(input: {
+  slug: string;
+  history: readonly ValorPoint[];
+  openingFha: number | null;
+  list: number;
+  today: string;
+}): BuiltSeries {
+  const history = usableHistory(input.slug, input.history);
+  const firstLevel = history.find(isLevel);
+  const opening = firstLevel ? (firstLevel.appreciation ?? 0) : (input.openingFha ?? 0);
+  const byDate = new Map<string, { levels: ValorPoint[]; steps: ValorPoint[] }>();
+  for (const point of history) {
+    const bucket = byDate.get(point.date) ?? { levels: [], steps: [] };
+    if (isLevel(point)) bucket.levels.push(point);
+    else bucket.steps.push(point);
+    byDate.set(point.date, bucket);
   }
-  let total = opening;
-  for (let index = 0; index < ordered.length; index += 1) {
-    const step = ordered[index];
-    total += stepAmount(step);
-    points.push({
-      key: step.id || `${step.date}:${index}`,
-      date: step.date,
-      label: step.label,
-      gtq: total,
-    });
-  }
-  if (!sameMoney(total, current)) {
-    const last = points[points.length - 1];
-    if (last && last.date === today) {
-      last.gtq = current;
-      last.key = `${project.slug}:hoy`;
-    } else {
-      points.push({
-        key: `${project.slug}:hoy`,
-        date: today,
-        label: dottedDay(today),
-        gtq: current,
-      });
+  let running = 0;
+  let started = false;
+  const points: ChartPoint[] = [];
+  for (const date of [...byDate.keys()].sort()) {
+    const bucket = byDate.get(date);
+    if (!bucket) continue;
+    if (bucket.levels.length > 0) {
+      running = bucket.levels[bucket.levels.length - 1]?.appreciation ?? 0;
+    } else if (!started) {
+      running = input.openingFha ?? 0;
     }
+    for (const step of bucket.steps) running += stepAmount(step);
+    started = true;
+    points.push({
+      key: `${input.slug}:${date}`,
+      date,
+      label: dottedDay(date),
+      gtq: running,
+    });
   }
-  return points;
+  const ledger = points.length > 0 ? points[points.length - 1].gtq : opening;
+  const last = points[points.length - 1];
+  if (!last || last.date !== input.today) {
+    points.push({
+      key: `${input.slug}:hoy`,
+      date: input.today,
+      label: dottedDay(input.today),
+      gtq: input.list,
+    });
+  } else {
+    last.gtq = input.list;
+    last.key = `${input.slug}:hoy`;
+  }
+  return { points, opening, ledger, list: input.list };
+}
+
+function projectSeries(project: ValorProject, tower: ValorTower | null, today: string): BuiltSeries {
+  return buildSeries({
+    slug: project.slug,
+    history: rowsFor(project, tower),
+    openingFha: tower ? tower.openingFha : project.openingFha,
+    list: tower ? tower.listAmount : currentValue(project),
+    today,
+  });
 }
 
 function aggregateAmount(project: ValorProject, value: number): number {
   return project.slug === SANTA_ELENA ? value * SANTA_ELENA_RATE : value;
 }
 
-function aggregatePoints(projects: readonly ValorProject[], today: string): ChartPoint[] {
-  let openSum = 0;
-  let closeSum = 0;
-  let start = "";
-  for (const project of projects) {
-    openSum += aggregateAmount(project, openingValue(project) ?? 0);
-    closeSum += aggregateAmount(project, currentValue(project));
-    const ordered = orderedHistory(project.history);
-    const openingDate = ordered[0]?.date || earliestIso([project.bornOn]);
-    if (openingDate && (!start || openingDate < start)) start = openingDate;
+function carried(series: BuiltSeries, date: string, today: string): number {
+  if (date >= today) return series.list;
+  let value: number | null = null;
+  for (const point of series.points) {
+    if (point.date >= today) continue;
+    if (point.date <= date) value = point.gtq;
   }
-  if (!start) start = today;
-  const end = today >= start ? today : start;
-  return [
-    { key: "todos:inicio", date: start, label: dottedDay(start), gtq: openSum },
-    { key: "todos:hoy", date: end, label: dottedDay(end), gtq: closeSum },
-  ];
+  if (value != null) return value;
+  const hasHistory = series.points.some((point) => point.date < today);
+  return hasHistory ? 0 : series.opening;
+}
+
+function aggregateSeries(projects: readonly ValorProject[], today: string): BuiltSeries {
+  const built = projects.map((project) => ({
+    project,
+    series: projectSeries(project, null, today),
+  }));
+  const dates = new Set<string>([today]);
+  for (const item of built) {
+    for (const point of item.series.points) dates.add(point.date);
+  }
+  let opening = 0;
+  let ledger = 0;
+  let list = 0;
+  for (const item of built) {
+    opening += aggregateAmount(item.project, item.series.opening);
+    ledger += aggregateAmount(item.project, item.series.ledger);
+    list += aggregateAmount(item.project, item.series.list);
+  }
+  const points = [...dates].sort().map((date) => {
+    let sum = 0;
+    for (const item of built) sum += aggregateAmount(item.project, carried(item.series, date, today));
+    return { key: `todos:${date}`, date, label: dottedDay(date), gtq: sum };
+  });
+  return { points, opening, ledger, list };
+}
+
+function aggregateCurrency(projects: readonly ValorProject[]): string {
+  const codes = new Set(
+    projects
+      .filter((project) => project.history.length > 0 || currentValue(project) !== 0 || project.openingFha != null)
+      .map((project) => (project.slug === SANTA_ELENA ? "GTQ" : project.currency)),
+  );
+  if (codes.size === 1) return [...codes][0] ?? "GTQ";
+  if (codes.size === 0) return "GTQ";
+  return "MIXED";
 }
 
 function recordLine(point: ValorPoint, project: string, currency: string): string {
   const appreciation = point.appreciation == null ? "sin dato" : exactAmount(point.appreciation, currency);
   const id = point.id ? ` · ${point.id}` : "";
-  return `${point.label} · ${project} · ${point.field} ${exactAmount(point.gtq, currency)} · appreciation_total ${appreciation} · increment_amount ${exactAmount(point.increment, currency)}${id}`;
+  const role = isLevel(point) ? "nivel" : "paso";
+  return `${point.label} · ${project} · ${role} · ${point.field} ${exactAmount(point.gtq, currency)} · appreciation_total ${appreciation} · increment_amount ${exactAmount(point.increment, currency)}${id}`;
 }
 
-function projectTip(project: ValorProject, projects: readonly ValorProject[]): Tip {
-  const series = chartPoints(project);
-  const current = series.length > 0 ? series[series.length - 1] : null;
-  const amount = current ? formatAmount(current.gtq, project.currency) : "sin registros";
+function moneyLine(label: string, value: number, currency: string): string {
+  return `${label}: ${exactAmount(value, currency)}.`;
+}
+
+function seriesTip(
+  project: ValorProject,
+  projects: readonly ValorProject[],
+  built: BuiltSeries,
+  tower: ValorTower | null,
+  currency: string,
+): Tip {
+  const name = tower ? `${project.label} · ${tower.label}` : project.label;
+  const stale = project.slug === BOSQUE
+    ? " Las filas Valor actual del 27.11.2026 no entran: no coinciden con el libro de unidades."
+    : "";
+  const own = tower != null && project.towers.length > 1 && usableHistory(project.slug, tower.history).length === 0
+    ? " Esta torre no tiene pasos propios. La línea usa su lista vigente."
+    : "";
+  const history = rowsFor(project, tower);
   return {
-    key: project.slug,
-    title: project.label,
-    body: `Valor actual: ${amount}. Fuente: public.rv_price_history. ${VALUE_RULE} El valor actual es la suma acumulada de esos puntos. Si el primero tiene incremento 0, o su nota es Valor inicial de proyecto, ese monto es el punto de partida y no se vuelve a sumar. ${scopeSentence(projects)}`,
-    lines: project.history.map((point) => recordLine(point, project.label, project.currency)),
+    key: `${project.slug}:${tower?.label ?? ""}`,
+    title: name,
+    body: `${moneyLine("Lista vigente", built.list, currency)} ${moneyLine("Historia al último ajuste", built.ledger, currency)} ${moneyLine("Diferencia", built.list - built.ledger, currency)} ${moneyLine("Apertura", built.opening, currency)} El último punto es la suma de price_list de hoy. En cada fecha anterior, el valor es la apertura más los pasos hasta esa fecha. Una fila con incremento 0 fija el valor de esa fecha.${stale}${own} Fuente: public.rv_price_history, v_rv_units_full.price_list, rv_units.aproximacion_fha. ${scopeSentence(projects)}`,
+    lines: history.map((point) => recordLine(point, name, currency)),
   };
 }
 
-function aggregateTip(projects: readonly ValorProject[], points: readonly ChartPoint[], currency: string): Tip {
-  const current = points.length > 0 ? points[points.length - 1] : null;
-  const amount = current ? formatAmount(current.gtq, currency) : "sin registros";
+function aggregateTip(projects: readonly ValorProject[], built: BuiltSeries, currency: string): Tip {
   return {
     key: "todos",
     title: "Todos los Proyectos",
-    body: `Valor actual: ${amount}. Suma del último valor de cada proyecto. En cada fecha, la línea suma el último valor de cada proyecto hasta esa fecha. Un proyecto sin registros aporta 0.${missingNote(projects)} Fuente: public.rv_price_history. ${VALUE_RULE} ${scopeSentence(projects)}${currencyNote(projects)}`,
-    lines: projects.flatMap((project) => project.history.map((point) => recordLine(point, project.label, project.currency))),
+    body: `${moneyLine("Lista vigente", built.list, currency)} ${moneyLine("Historia al último ajuste", built.ledger, currency)} ${moneyLine("Diferencia", built.list - built.ledger, currency)} ${moneyLine("Apertura", built.opening, currency)} En cada fecha, la línea suma el último valor de cada proyecto hasta esa fecha. Un proyecto que todavía no tiene valor aporta 0. Santa Elena se multiplica por 7.8. Fuente: public.rv_price_history, v_rv_units_full.price_list, rv_units.aproximacion_fha. ${scopeSentence(projects)}`,
+    lines: projects.flatMap((project) =>
+      rowsFor(project, null).map((point) => recordLine(point, project.label, project.currency)),
+    ),
   };
-}
-
-function chartPoints(project: ValorProject, tower?: { history: ValorProject["history"]; bornOn: string } | null): ChartPoint[] {
-  const source = tower
-    ? { ...project, history: tower.history, bornOn: tower.bornOn || project.bornOn }
-    : project;
-  return plotted(source, guatemalaToday()).map((point) => ({
-    key: point.key,
-    label: point.label,
-    date: point.date,
-    gtq: point.gtq,
-  }));
-}
-
-function utcDay(iso: string): number {
-  const [year, month, date] = iso.slice(0, 10).split("-").map(Number);
-  if (!year || !month || !date) return Number.NaN;
-  return Date.UTC(year, month - 1, date);
-}
-
-function isoFromUtc(time: number): string {
-  const date = new Date(time);
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-const QUARTER_LABELS = ["ene", "abr", "jul", "oct"] as const;
-
-function quarterLabel(time: number): string {
-  const date = new Date(time);
-  const name = QUARTER_LABELS[Math.floor(date.getUTCMonth() / 3)];
-  if (!name || date.getUTCDate() !== 1) return "";
-  return `${name} ${String(date.getUTCFullYear()).slice(2)}`;
-}
-
-function quarterTicks(points: readonly PlacedPoint[]): number[] {
-  let min = "";
-  let max = "";
-  for (const point of points) {
-    const day = point.date.slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
-    if (!min || day < min) min = day;
-    if (!max || day > max) max = day;
-  }
-  if (!min || !max) return [];
-  const minMonth = Number(min.slice(5, 7));
-  let year = Number(min.slice(0, 4));
-  let month = Math.floor((minMonth - 1) / 3) * 3 + 1;
-  const ticks: number[] = [];
-  for (let guard = 0; guard < 80; guard += 1) {
-    const iso = `${year}-${String(month).padStart(2, "0")}-01`;
-    if (iso > max) break;
-    if (iso >= min) ticks.push(utcDay(iso));
-    month += 3;
-    if (month > 12) {
-      month = 1;
-      year += 1;
-    }
-  }
-  return ticks;
 }
 
 function niceStep(span: number): number {
@@ -345,146 +337,75 @@ function axisAmount(value: number, currency: string): string {
   const prefix = currency === "USD" ? "$" : currency === "MIXED" ? "" : "Q";
   if (abs >= 1_000_000) {
     const body = (abs / 1_000_000).toLocaleString("es-GT", { maximumFractionDigits: 1 });
-    return `${sign}${prefix}${body} M`;
+    return `${sign}${prefix}${body}\u00A0M`;
   }
   if (abs >= 10_000) {
     const body = (abs / 1_000).toLocaleString("es-GT", { maximumFractionDigits: 0 });
-    return `${sign}${prefix}${body} mil`;
+    return `${sign}${prefix}${body}\u00A0mil`;
   }
   return formatAmount(value, currency);
 }
 
-function appreciationLabel(opening: number, current: number): string {
-  if (opening === 0) return "0%";
+function appreciationLabel(opening: number, current: number): string | null {
+  if (opening === 0) return null;
   const pct = ((current - opening) / opening) * 100;
   const rounded = Math.round(pct * 10) / 10;
   const body = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
   return rounded > 0 ? `+${body}%` : `${body}%`;
 }
 
-function valueAt(points: readonly PlacedPoint[], time: number): number {
-  if (points.length === 0) return 0;
-  if (time <= points[0].t) return points[0].gtq;
-  const last = points[points.length - 1];
-  if (time >= last.t) return last.gtq;
-  for (let index = 1; index < points.length; index += 1) {
-    const next = points[index];
-    if (time > next.t) continue;
-    const previous = points[index - 1];
-    const span = next.t - previous.t;
-    if (span === 0) return next.gtq;
-    const ratio = (time - previous.t) / span;
-    return previous.gtq + (next.gtq - previous.gtq) * ratio;
-  }
-  return last.gtq;
-}
-
 function ValueChart({
   points,
+  opening,
   currency,
   caption,
   onOpen,
 }: {
   points: readonly ChartPoint[];
+  opening: number;
   currency: string;
   caption: string;
   onOpen: () => void;
 }) {
-  const series = points
-    .map((point) => ({ ...point, t: utcDay(point.date) }))
-    .filter((point) => Number.isFinite(point.t))
-    .sort((a, b) => a.t - b.t || a.key.localeCompare(b.key));
-  const first = series[0] ?? null;
-  const last = series.length > 0 ? series[series.length - 1] : null;
-  const startText = first ? formatAmount(first.gtq, currency) : "";
+  const last = points.length > 0 ? points[points.length - 1] : null;
   const text = last ? formatAmount(last.gtq, currency) : "";
-  const pct = first && last ? appreciationLabel(first.gtq, last.gtq) : "";
+  const pct = last ? appreciationLabel(opening, last.gtq) : null;
   const endText = pct ? `${text} ${pct}` : text;
-  const [low, high] = last ? domainOf(series.map((point) => point.gtq)) : [0, 1];
+  const [low, high] = last ? domainOf(points.map((point) => point.gtq)) : [0, 1];
   const ticks = scaleTicks(low, high);
-  const yWidth = Math.max(36, ...ticks.map((tick) => reserve(axisAmount(tick, currency))));
   const span = high - low || 1;
   const yOf = (value: number) => (high - value) / span;
   const marginRight = Math.max(reserve(text), pct ? reserve(pct) : 0, 8);
-  const quarters = quarterTicks(series);
-  const chartRef = useRef<HTMLDivElement>(null);
-  const [liftStart, setLiftStart] = useState(false);
-  const [hover, setHover] = useState<{ left: number; top: number; text: string } | null>(null);
   const plotBottomInset = AXIS_HEIGHT + AXIS_MARGIN;
-
-  useEffect(() => {
-    const node = chartRef.current;
-    if (!node || !first || !last) {
-      setLiftStart(false);
-      return;
-    }
-    const plotWidth = node.clientWidth - yWidth - marginRight;
-    const crowded = reserve(startText) + marginRight + 12 > plotWidth;
-    const sameBand = Math.abs(yOf(first.gtq) - yOf(last.gtq)) < 0.28;
-    setLiftStart(crowded && sameBand);
-  }, [startText, marginRight, yWidth, first, last, low, high]);
-
-  function onMove(event: MouseEvent<HTMLDivElement>) {
-    if (!first || !last) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    const plotLeft = yWidth;
-    const plotRight = rect.width - marginRight;
-    const plotTop = PLOT_TOP;
-    const plotBottom = rect.height - plotBottomInset;
-    if (plotRight <= plotLeft || x < plotLeft || x > plotRight || y < plotTop || y > plotBottom) {
-      setHover(null);
-      return;
-    }
-    const time = first.t + ((x - plotLeft) / (plotRight - plotLeft)) * (last.t - first.t);
-    const value = valueAt(series, time);
-    const lineY = plotTop + yOf(value) * (plotBottom - plotTop);
-    if (Math.abs(y - lineY) > 14) {
-      setHover(null);
-      return;
-    }
-    setHover({
-      left: x,
-      top: y,
-      text: `${dottedDay(isoFromUtc(time))} · ${formatAmount(value, currency)}`,
-    });
-  }
 
   return (
     <div
-      ref={chartRef}
       className={local.chart}
       role="group"
-      aria-label={last ? `${caption}: inicio ${startText}, actual ${endText}` : caption}
-      onMouseMove={onMove}
-      onMouseLeave={() => setHover(null)}
+      aria-label={last ? `${caption}: ${endText}` : caption}
     >
-      {series.length > 0 ? (
+      {points.length > 0 ? (
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={series} margin={{ top: PLOT_TOP, right: marginRight, bottom: AXIS_MARGIN, left: 0 }}>
+          <LineChart data={[...points]} margin={{ top: PLOT_TOP, right: marginRight, bottom: AXIS_MARGIN, left: 0 }}>
             <CartesianGrid vertical={false} stroke="rgba(13, 32, 65, 0.16)" />
             <XAxis
-              dataKey="t"
-              type="number"
-              scale="time"
-              domain={["dataMin", "dataMax"]}
-              ticks={quarters}
+              dataKey="date"
+              type="category"
+              interval={points.length <= 8 ? 0 : "preserveStartEnd"}
+              minTickGap={32}
               height={AXIS_HEIGHT}
-              interval="preserveStartEnd"
-              minTickGap={48}
               tickMargin={8}
-              tickFormatter={(value: number) => quarterLabel(value)}
+              tickFormatter={(value: string) => axisDay(value)}
               tick={{ fontSize: 11, fill: "#64748b" }}
               axisLine={{ stroke: "rgba(13, 32, 65, 0.28)" }}
               tickLine={false}
             />
             <YAxis
-              width={yWidth}
+              width="auto"
               domain={[low, high]}
               ticks={ticks}
               tickFormatter={(value: number) => axisAmount(value, currency)}
-              tick={{ fontSize: 11, fill: "rgba(13, 32, 65, 0.45)" }}
+              tick={{ fontSize: 11, fill: "rgba(13, 32, 65, 0.45)", style: { fontSize: 11 } }}
               axisLine={false}
               tickLine={false}
             />
@@ -501,14 +422,6 @@ function ValueChart({
           </LineChart>
         </ResponsiveContainer>
       ) : null}
-      {first ? (
-        <span
-          className={liftStart ? `${local.startValue} ${local.startLifted}` : local.startValue}
-          style={{ left: yWidth, top: `calc(${PLOT_TOP}px + (100% - ${PLOT_TOP + plotBottomInset}px) * ${yOf(first.gtq)})` }}
-        >
-          {startText}
-        </span>
-      ) : null}
       {last ? (
         <button
           type="button"
@@ -520,9 +433,6 @@ function ValueChart({
           <span className={local.amount}>{text}</span>
           {pct ? <span className={local.appreciation}>{pct}</span> : null}
         </button>
-      ) : null}
-      {hover ? (
-        <p className={local.hoverValue} style={{ left: hover.left, top: hover.top }}>{hover.text}</p>
       ) : null}
     </div>
   );
@@ -550,7 +460,8 @@ export function ValorProyecto({
   const selectedTower = towerChoices.some((choice) => choice.id === towerId) ? towerId : "";
   const activeTower = towerChoices.find((choice) => choice.id === selectedTower) ?? null;
   const closeRef = useRef<HTMLButtonElement>(null);
-  const aggregate = aggregatePoints(projects, guatemalaToday());
+  const today = guatemalaToday();
+  const aggregate = aggregateSeries(projects, today);
   const currency = aggregateCurrency(projects);
 
   useEffect(() => {
@@ -589,7 +500,8 @@ export function ValorProyecto({
           <div className={`${local.card} ${local.heroCard}`}>
             <span className={band.kpiName}>Todos los Proyectos</span>
             <ValueChart
-              points={aggregate}
+              points={aggregate.points}
+              opening={aggregate.opening}
               currency={currency}
               caption="Todos los Proyectos"
               onOpen={() => toggle(aggregateTip(projects, aggregate, currency))}
@@ -601,14 +513,16 @@ export function ValorProyecto({
                 const tower = activeTower?.slug === project.slug
                   ? project.towers.find((item) => item.label === activeTower.towerLabel) ?? null
                   : null;
+                const built = projectSeries(project, tower, today);
                 return (
                   <section key={project.slug} className={`${local.card} ${local.projectCard}`} aria-label={project.label}>
                     <span className={band.kpiName}>{project.label}</span>
                     <ValueChart
-                      points={chartPoints(project, tower)}
+                      points={built.points}
+                      opening={built.opening}
                       currency={project.currency}
-                      caption={project.label}
-                      onOpen={() => toggle(projectTip(project, projects))}
+                      caption={tower ? `${project.label} · ${tower.label}` : project.label}
+                      onOpen={() => toggle(seriesTip(project, projects, built, tower, project.currency))}
                     />
                   </section>
                 );

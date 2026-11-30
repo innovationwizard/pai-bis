@@ -442,6 +442,10 @@ export type ValorUnitLine = {
 export type ValorTower = {
   label: string;
   listGtq: number;
+  /** Sum of price_list for this torre, in the project's currency. */
+  listAmount: number;
+  /** Sum of aproximacion_fha for this torre. Null when every unit value is null. */
+  openingFha: number | null;
   units: ValorUnitLine[];
   history: ValorPoint[];
   /** Earliest torre date, reserva, PCV, or single history date. Empty when the torre has several valuation steps. */

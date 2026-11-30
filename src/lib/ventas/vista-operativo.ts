@@ -1459,7 +1459,14 @@ async function buildValor(
 
   const projects = selected.map((project) => {
     const currency = (money.currencyBySlug.get(project.slug) ?? "GTQ").toUpperCase();
-    const towers = new Map<string, { label: string; listGtq: number; units: ValorVista["board"]["projects"][number]["units"] }>();
+    const towers = new Map<string, {
+      label: string;
+      listGtq: number;
+      listAmount: number;
+      openingFha: number;
+      sawFha: boolean;
+      units: ValorVista["board"]["projects"][number]["units"];
+    }>();
     let listGtq = 0;
     let listUsd = 0;
     let discountGtq = 0;
@@ -1470,14 +1477,17 @@ async function buildValor(
       if (unit.slug !== project.slug) continue;
       const label = inventoryTowerLabel(unit.towerName);
       const key = inventoryTowerKey(unit.towerName);
-      const bucket = towers.get(key) ?? { label, listGtq: 0, units: [] };
+      const bucket = towers.get(key) ?? { label, listGtq: 0, listAmount: 0, openingFha: 0, sawFha: false, units: [] };
       const gtq = currency === "GTQ" && unit.price != null ? unit.price : 0;
       const discount = discountsReady.get(unit.id) ?? 0;
       if (currency === "GTQ" && unit.price != null) listGtq += unit.price;
       if (currency === "USD" && unit.price != null) listUsd += unit.price;
+      if (unit.price != null) bucket.listAmount += unit.price;
       if (unit.fha != null) {
         openingFha += unit.fha;
         sawFha = true;
+        bucket.openingFha += unit.fha;
+        bucket.sawFha = true;
       }
       discountGtq += discount;
       bucket.listGtq += gtq;
@@ -1511,6 +1521,8 @@ async function buildValor(
         return {
           label: bucket.label,
           listGtq: bucket.listGtq,
+          listAmount: bucket.listAmount,
+          openingFha: bucket.sawFha ? bucket.openingFha : null,
           units: bucket.units,
           history: towerHistory,
           bornOn,

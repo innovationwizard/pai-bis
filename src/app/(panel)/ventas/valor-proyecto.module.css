@@ -103,23 +103,6 @@
   min-height: 0;
 }
 
-.startValue {
-  position: absolute;
-  z-index: 2;
-  margin: 0;
-  color: #0d2041;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translateY(calc(-1em - 6px));
-}
-
-.startLifted {
-  transform: translateY(calc(-2em - 6px));
-}
-
 .endValue {
   position: absolute;
   right: 2px;
@@ -151,22 +134,6 @@
   font-size: 9px;
   font-weight: 600;
   line-height: 1;
-}
-
-.hoverValue {
-  position: absolute;
-  z-index: 3;
-  margin: 0;
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.94);
-  color: #0d2041;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate(8px, -120%);
 }
 
 .proof {
