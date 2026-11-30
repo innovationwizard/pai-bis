@@ -315,7 +315,7 @@ This item is a lifetime pace view. “Todos los Proyectos” is one full-width c
 **The series**  
 The line is the project’s list value over time. One value per `effective_date`.
 
-A row in `public.rv_price_history` with `increment_amount` 0 and `appreciation_total` filled is a level: the value on that date. It is not added to a running total. Benestare’s row of 1 August 2023, note “Valor inicial de proyecto”, is a level. Santa Elena’s row of 26 November 2026, note “Valor actual”, is a level. The three Bosque Las Tapias rows of 27 November 2026, note “Valor actual”, are excluded until they match the unit book. They are not plotted.
+A row in `public.rv_price_history` with `increment_amount` 0 and `appreciation_total` filled is a level: the value on that date. It is not added to a running total. Benestare’s row of 1 August 2023, note “Valor inicial de proyecto”, is a level. Santa Elena’s row of 26 November 2026, note “Valor actual”, is a level. The three Bosque Las Tapias rows of 27 November 2026, note “Valor actual”, are levels equal to the unit book on that date: the project row is the sum of `price_list`, and each torre row is that torre’s sum.
 
 Any other row is a step. The step is `appreciation_total` when that value is present and differs from `increment_amount`. Otherwise the step is `increment_amount`.
 

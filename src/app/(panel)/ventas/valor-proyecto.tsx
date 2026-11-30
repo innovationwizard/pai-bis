@@ -13,8 +13,6 @@ const AXIS_HEIGHT = 32;
 const AXIS_MARGIN = 8;
 const SANTA_ELENA = "santa-elena";
 const SANTA_ELENA_RATE = 7.8;
-const BOSQUE = "bosque-las-tapias";
-const STALE_BOSQUE = "2026-11-27";
 
 const moneyFormat = new Intl.NumberFormat("es-GT", {
   style: "currency",
@@ -129,19 +127,11 @@ function stepAmount(point: ValorPoint): number {
   return point.increment;
 }
 
-function staleBosque(slug: string, point: ValorPoint): boolean {
-  return slug === BOSQUE && point.date.slice(0, 10) === STALE_BOSQUE && point.notes.trim() === "Valor actual";
-}
-
-function usableHistory(slug: string, history: readonly ValorPoint[]): ValorPoint[] {
-  return orderedHistory(history.filter((point) => !staleBosque(slug, point)));
-}
-
 function rowsFor(project: ValorProject, tower: ValorTower | null): ValorPoint[] {
-  if (!tower) return usableHistory(project.slug, project.history);
-  const own = usableHistory(project.slug, tower.history);
+  if (!tower) return orderedHistory(project.history);
+  const own = orderedHistory(tower.history);
   if (own.length > 0) return own;
-  if (project.towers.length <= 1) return usableHistory(project.slug, project.history);
+  if (project.towers.length <= 1) return orderedHistory(project.history);
   return [];
 }
 
@@ -152,7 +142,7 @@ function buildSeries(input: {
   list: number;
   today: string;
 }): BuiltSeries {
-  const history = usableHistory(input.slug, input.history);
+  const history = orderedHistory(input.history);
   const firstLevel = history.find(isLevel);
   const opening = firstLevel ? (firstLevel.appreciation ?? 0) : (input.openingFha ?? 0);
   const byDate = new Map<string, { levels: ValorPoint[]; steps: ValorPoint[] }>();
@@ -279,17 +269,14 @@ function seriesTip(
   currency: string,
 ): Tip {
   const name = tower ? `${project.label} · ${tower.label}` : project.label;
-  const stale = project.slug === BOSQUE
-    ? " Las filas Valor actual del 27.11.2026 no entran: no coinciden con el libro de unidades."
-    : "";
-  const own = tower != null && project.towers.length > 1 && usableHistory(project.slug, tower.history).length === 0
+  const own = tower != null && project.towers.length > 1 && tower.history.length === 0
     ? " Esta torre no tiene pasos propios. La línea usa su lista vigente."
     : "";
   const history = rowsFor(project, tower);
   return {
     key: `${project.slug}:${tower?.label ?? ""}`,
     title: name,
-    body: `${moneyLine("Lista vigente", built.list, currency)} ${moneyLine("Historia al último ajuste", built.ledger, currency)} ${moneyLine("Diferencia", built.list - built.ledger, currency)} ${moneyLine("Apertura", built.opening, currency)} El último punto es la suma de price_list de hoy. En cada fecha anterior, el valor es la apertura más los pasos hasta esa fecha. Una fila con incremento 0 fija el valor de esa fecha.${stale}${own} Fuente: public.rv_price_history, v_rv_units_full.price_list, rv_units.aproximacion_fha. ${scopeSentence(projects)}`,
+    body: `${moneyLine("Lista vigente", built.list, currency)} ${moneyLine("Historia al último ajuste", built.ledger, currency)} ${moneyLine("Diferencia", built.list - built.ledger, currency)} ${moneyLine("Apertura", built.opening, currency)} El último punto es la suma de price_list de hoy. En cada fecha anterior, el valor es la apertura más los pasos hasta esa fecha. Una fila con incremento 0 fija el valor de esa fecha.${own} Fuente: public.rv_price_history, v_rv_units_full.price_list, rv_units.aproximacion_fha. ${scopeSentence(projects)}`,
     lines: history.map((point) => recordLine(point, name, currency)),
   };
 }
