@@ -649,20 +649,9 @@ export function ModeloSplit({ vista }: { vista: AnalisisVista }) {
                   />
                 </div>
                 <div className={styles.splitCards}>
-                  <article className={styles.splitCard} aria-label={project.slug === "santa-elena" ? `Modelos de ${project.label}` : `Torres de ${project.label}`}>
-                    {project.slug === "santa-elena" ? (
-                      project.series.length > 0 ? (
-                        <ModelChart
-                          place={project.label}
-                          series={project.series}
-                          kind={series}
-                          yMax={yMax}
-                          onOpen={openCount}
-                        />
-                      ) : null
-                    ) : (
-                      <TowerChart
-                        place={project.label}
+                  <article className={styles.splitCard} aria-label={`Torres de ${project.label}`}>
+                    <TowerChart
+                      place={project.label}
                       clusters={modelClusters(project, vista.split.units, vista.split.moves, series)}
                       scale={towerMax}
                       color={projectColor(project.label)}
@@ -678,8 +667,7 @@ export function ModeloSplit({ vista }: { vista: AnalisisVista }) {
                           rows: tower.moves.map((move) => moveLine(vista, move)),
                         });
                       }}
-                      />
-                    )}
+                    />
                   </article>
                 </div>
               </section>
