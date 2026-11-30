@@ -197,7 +197,7 @@ export function ReferidosBand({
 
   return (
     <section id="control-referidos" className={band.block} aria-labelledby="vt-referidos-title">
-      <h2 id="vt-referidos-title" className={styles.title}>Control Referidos</h2>
+      <h2 id="vt-referidos-title" className={styles.title}>Control de referidos</h2>
       {vista == null ? pending : (
         <div className={band.fold}>
           <div className={`${band.top} ${band.overview}`}>
