@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement, ReactNode } from "react";
+import { useId, useState, type ReactElement, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -99,6 +99,32 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
       <h3>{title}</h3>
       {note ? <p className="vc-sub">{note}</p> : null}
       {children}
+    </article>
+  );
+}
+
+function CollapsiblePanel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
+  return (
+    <article className="mk-panel">
+      <h3 className="mk-panel-fold">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span>{title}</span>
+          <svg className="mk-panel-chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none">
+            <path d="M3 5.25 7 9.25 11 5.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </h3>
+      {note ? <p className="vc-sub">{note}</p> : null}
+      <div id={bodyId} className="mk-panel-body" hidden={!open}>
+        {children}
+      </div>
     </article>
   );
 }
@@ -247,7 +273,7 @@ export default function InventarioPresupuestoView({ report }: { report: Inventar
                 </Panel>
               </div>
 
-              <Panel title="Detalle de unidades" note="Primeras 200 filas, por precio. El total suma todas las unidades.">
+              <CollapsiblePanel title="Detalle de unidades" note="Primeras 200 filas, por precio. El total suma todas las unidades.">
                 <table className="mk-table">
                   <thead>
                     <tr>
@@ -289,7 +315,7 @@ export default function InventarioPresupuestoView({ report }: { report: Inventar
                     </tr>
                   </tbody>
                 </table>
-              </Panel>
+              </CollapsiblePanel>
             </>
           )}
         </div>
@@ -341,7 +367,7 @@ export default function InventarioPresupuestoView({ report }: { report: Inventar
             </Panel>
           </div>
 
-          <Panel title="Líneas de presupuesto">
+          <CollapsiblePanel title="Líneas de presupuesto">
             {budget.rows.length === 0 ? (
               <p className="vc-sub">Sin presupuesto para estos proyectos.</p>
             ) : (
@@ -384,7 +410,7 @@ export default function InventarioPresupuestoView({ report }: { report: Inventar
                 <p className="vc-sub">Las fechas en rojo no existen en el calendario y vienen así desde el archivo.</p>
               </>
             )}
-          </Panel>
+          </CollapsiblePanel>
         </div>
       </section>
     </>

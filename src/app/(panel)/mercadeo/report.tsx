@@ -24,6 +24,7 @@ const ACCOUNT_BY_PILL: Record<string, string> = {
   benestare: "Benestare",
   "bosque-las-tapias": "Bosque Las Tapias",
   "santa-elena": "Santa Elena",
+  "puerta-abierta": "Puerta Abierta",
 };
 
 type BarState = {
@@ -42,7 +43,10 @@ const INITIAL: BarState = {
   asesor: "",
 };
 
-const projectOptions = projectPillOptions(PILL_CHOICES);
+const projectOptions = [
+  ...projectPillOptions(PILL_CHOICES),
+  { id: "puerta-abierta", label: "PUERTA ABIERTA" },
+];
 const projectIds = projectOptions.map((option) => option.id).filter((id) => id !== "");
 
 function dotted(iso: string): string {
@@ -89,6 +93,10 @@ export default function MercadeoReport() {
     setBar((current) => ({ ...current, proyectos: null }));
   }
 
+  function selectNoProjects() {
+    setBar((current) => ({ ...current, proyectos: [] }));
+  }
+
   function toggleProject(id: string) {
     if (!id) return;
     setBar((current) => {
@@ -109,6 +117,7 @@ export default function MercadeoReport() {
           options={projectOptions}
           selectedIds={bar.proyectos}
           onSelectAll={selectAllProjects}
+          onSelectNone={selectNoProjects}
           onToggle={toggleProject}
         />
         <div className="op-toolbar">
