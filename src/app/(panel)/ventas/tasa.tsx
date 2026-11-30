@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { leakage, type EmbudoDeal, type EmbudoFunnel, type Leakage, type LeakageTone } from "@/lib/ventas/embudo";
 import type { ConversionVista } from "@/lib/ventas/vista-types";
 import band from "./landing-blocks.module.css";
@@ -9,6 +9,7 @@ import styles from "./tasa.module.css";
 const countFormat = new Intl.NumberFormat("es-GT", { maximumFractionDigits: 0 });
 const percentFormat = new Intl.NumberFormat("es-GT", { maximumFractionDigits: 0 });
 const COLUMN_HEADROOM = 1.14;
+let measureCanvas: HTMLCanvasElement | null = null;
 
 function activateColumn(event: ReactKeyboardEvent<HTMLButtonElement>, action: () => void) {
   if (event.target !== event.currentTarget) return;
@@ -60,6 +61,42 @@ function hueKey(label: string): string {
 function scaleOf(values: readonly number[]): number {
   const peak = values.reduce((max, value) => Math.max(max, value), 0);
   return peak > 0 ? peak * COLUMN_HEADROOM : 1;
+}
+
+function textWidth(text: string, font: string): number {
+  measureCanvas ??= document.createElement("canvas");
+  const context = measureCanvas.getContext("2d");
+  if (!context) return text.length * 7;
+  context.font = font;
+  return context.measureText(text).width;
+}
+
+function StageName({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(text);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const fit = () => {
+      const room = Math.max(0, node.clientWidth - 1);
+      if (room <= 0) return;
+      const style = getComputedStyle(node);
+      const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      let length = text.length;
+      while (length > 0 && textWidth(text.slice(0, length), font) > room) length -= 1;
+      const next = text.slice(0, length);
+      setShown((current) => (current === next ? current : next));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [text]);
+  return (
+    <span ref={ref} className={styles.name} aria-hidden="true">
+      {shown}
+    </span>
+  );
 }
 
 function LeakCard({
@@ -125,7 +162,6 @@ function StageColumns({
                   style={{ height: `${height}%` }}
                 />
               </button>
-              <span className={styles.name}><span>{bar.label}</span></span>
             </div>
             {bar.hasNext && next ? (
               <div className={styles.joint}>
@@ -136,10 +172,11 @@ function StageColumns({
                   aria-label={`${bar.label} a ${next.label}: ${percent(bar.nextRate ?? 0)}`}
                   onClick={() => onRate(rateKey, reached(funnel.deals, index + 2))}
                 >
-                  {percent(bar.nextRate ?? 0)}
+                  <span className={styles.rateMark}>{percent(bar.nextRate ?? 0)}</span>
                 </button>
               </div>
             ) : null}
+            <StageName text={bar.label} />
           </div>
         );
       })}

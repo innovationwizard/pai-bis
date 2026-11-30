@@ -59,23 +59,23 @@
 }
 
 .stageWrap {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   flex-flow: row nowrap;
   align-items: stretch;
   min-width: 0;
   height: 100%;
+  padding-bottom: calc(2px + 10px * 1.1);
 }
 
 .stage {
-  container-type: size;
-  position: relative;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   align-items: stretch;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
 }
 
 .plot {
@@ -126,59 +126,64 @@
 .joint {
   display: flex;
   flex: 0 0 auto;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
 }
 
 .rate {
-  display: flex;
-  flex: 1 1 auto;
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  min-height: 0;
   margin: 0;
-  padding: 0 1px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-text-primary);
   font: inherit;
+  cursor: pointer;
+}
+
+.rate:focus-visible {
+  outline: 2px solid #0573b0;
+  outline-offset: 2px;
+}
+
+.rateMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 11px 0 6px;
+  background: #4a5160;
+  color: #fff;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%);
+}
+
+.rate[aria-pressed="true"] .rateMark {
+  background: #2c3340;
 }
 
 .name {
-  display: flex;
-  flex: 0 0 32px;
-  align-items: flex-start;
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-  height: 32px;
-  overflow: visible;
-}
-
-.joint::after {
-  content: "";
-  flex: 0 0 32px;
-}
-
-.name span {
-  display: block;
-  width: 100%;
-  writing-mode: horizontal-tb;
-  text-orientation: mixed;
-  transform: none;
-  font-size: min(12px, calc(100cqi / 8.2));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(10px * 1.1);
+  overflow: hidden;
+  color: #0d2041;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   text-align: center;
-  white-space: normal;
-  overflow: visible;
+  white-space: nowrap;
+  text-overflow: clip;
+  pointer-events: none;
 }
 
 .proof {
