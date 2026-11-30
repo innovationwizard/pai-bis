@@ -1525,6 +1525,10 @@ main:has(.section-page) > .section-page > .section-sidebar {
   padding: 8px clamp(16px, 2vw, 28px) 40px;
 }
 
+.vc-command > section {
+  min-width: 0;
+}
+
 /* Same 1px stroke as .op-filter-rule. The negative margin sits the rule in the
    column gap and leaves a little more air than that gap alone. */
 .vc-command > .vc-band-rule {
@@ -1618,6 +1622,11 @@ main:has(.section-page) > .section-page > .section-sidebar {
 .vc-referidos li + li { margin-top: 2px; }
 .mk-band {
   scroll-margin-top: 156px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
 }
 
 .mk-ads {

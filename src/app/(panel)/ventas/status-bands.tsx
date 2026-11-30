@@ -503,7 +503,14 @@ export function StatusLifetime({
     return () => window.removeEventListener("keydown", onKey);
   }, [tip]);
 
-  if (!vista) return <>{pending}</>;
+  if (!vista) {
+    return (
+      <div className={`${band.block} ${split.splitPage}`}>
+        <h2 className={band.title}>Status de ventas</h2>
+        {pending}
+      </div>
+    );
+  }
 
   const projects = vista.byProject;
   const selected = vista.byTower.find((column) => column.id === towerId) ?? null;

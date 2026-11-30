@@ -528,12 +528,10 @@ export default function CommandCenter() {
       <hr className="op-filter-rule vc-band-rule" />
 
       <section id="status-de-ventas" aria-label="Status de ventas">
-        <article className="vc-card">
-          <StatusLifetime
-            vista={status}
-            pending={<StatusLine section="status-de-ventas" errors={errors} busy={busy} />}
-          />
-        </article>
+        <StatusLifetime
+          vista={status}
+          pending={<StatusLine section="status-de-ventas" errors={errors} busy={busy} />}
+        />
       </section>
       <hr className="op-filter-rule vc-band-rule" />
 

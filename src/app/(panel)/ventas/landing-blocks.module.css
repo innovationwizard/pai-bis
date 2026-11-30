@@ -5,6 +5,7 @@
  * .kpi (when parent is a project row) → Project KPI Card
  * .hero (when parent is .overview or .ogLead) → Expanded Hero
  * .hero (when parent is a project row) → Project Detail Card
+ * .block → Item Block
  * .projects / .ogBands → Project Bands
  * data-level="project" → Project Summary Columns
  * data-level="asesor" → Member Columns
@@ -19,6 +20,10 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
