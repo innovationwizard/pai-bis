@@ -2097,7 +2097,7 @@ async function buildPrecios(client: Db, filters: VistaFilters, range: DateWindow
   const selected = splitProjects(filters, dims);
   const choices = emptyChoices();
   const blank = {
-    ...base("Control de subidas de precios", range, "", null, dims, choices),
+    ...base("Subidas de precios", range, "", null, dims, choices),
     section: "subidas-de-precios" as const,
     units: 0,
     gtq: 0,
@@ -2204,7 +2204,7 @@ async function buildPrecios(client: Db, filters: VistaFilters, range: DateWindow
   const gtq = boardProjects.reduce((sum, project) => sum + project.gtq, 0);
   const usd = projects.reduce((sum, project) => sum + project.usd, 0);
   return {
-    ...base("Control de subidas de precios", range, "", null, dims, choices),
+    ...base("Subidas de precios", range, "", null, dims, choices),
     section: "subidas-de-precios",
     units,
     gtq,

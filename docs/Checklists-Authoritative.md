@@ -26,12 +26,12 @@ Command Centers serve the Operativo lists. Directivo items are out of scope for 
 | 8 | Desistimientos - Reembolsos, retención de reembolso y valorización de proyectos |
 | 9 | Tasa de conversión |
 | 10 | Control de descuentos |
-| 11 | Control de subidas de precios |
+| 11 | Subidas de precios |
 | 12 | F&F y casos especiales |
 | 13 | Control de referidos |
 | 14 | Control de promociones |
 
-**Scroll order.** On 21 November 2026 this list was confirmed as the top-to-bottom order of the Ventas command center. The wording of the rows was unchanged that day. On 30 November 2026 item 13 was renamed to Control de referidos. The same order is locked in `docs/SDD-Department-Command-Centers.md` §4.1. The left rail follows it.
+**Scroll order.** On 21 November 2026 this list was confirmed as the top-to-bottom order of the Ventas command center. The wording of the rows was unchanged that day. On 30 November 2026 item 11 was renamed to Subidas de precios and item 13 was renamed to Control de referidos. The same order is locked in `docs/SDD-Department-Command-Centers.md` §4.1. The left rail follows it.
 
 ---
 

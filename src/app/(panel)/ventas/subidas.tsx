@@ -167,7 +167,7 @@ export function ControlSubidas({
   return (
     <section id="subidas-de-precios" className={band.block} aria-labelledby="vt-subidas-title">
       <div className={local.titleRow}>
-        <h2 id="vt-subidas-title" className={local.title}>Control de subidas de precios</h2>
+        <h2 id="vt-subidas-title" className={local.title}>Subidas de precios</h2>
         {board ? (
           <div className={local.toggle} role="group" aria-label="Unidades o quetzales">
             <button type="button" aria-pressed={series === "u"} onClick={() => choose("u")}>U</button>

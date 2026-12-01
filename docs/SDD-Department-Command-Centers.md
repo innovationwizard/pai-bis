@@ -14,7 +14,7 @@
 **25 November 2026 (later):** This corrects only the Item 6 status labels. It supersedes CONG, DISP, EN_R, RESE, and VEND. Those codes are not printed. On the Expanded Hero, the label under each column is exactly the first letter of the status name, and it is not shortened further: Congelado prints C, Disponible prints D, En revisión prints E, Reservado prints R, and Vendido prints V. On each Project Detail Card, the label under a status block is the longest prefix of that status’s full name that fits on one line inside the block. The names are Congelado, Disponible, En revisión, Reservado, and Vendido. The full name is printed when it fits. Letters drop from the end. When the block is narrower than the first letter, that label is blank. The label does not wrap, does not overflow the block, and does not add an ellipsis. The waterfall still prints the full status name. The bars, the scales, and the clicks are unchanged. §4.1.3 is the lock.
 **30 November 2026:** Item 7’s line is the list value over time. The 26 November §4.1.4 is amended and is the living spec. It supersedes the 23 November §4.1.4 titled “Valor de proyecto”. The catalog row for item 7 points at the amended section. Santa Elena is multiplied by 7.8 in the “Todos los Proyectos” total only.
 **30 November 2026 (later):** On-screen order only. Item numbers are unchanged. Item 9, Tasa de conversión, stands immediately below Item 6, Composición del inventario por estado y por torre. The visual sequence is the amendment at the end of this document. It supersedes the 26 November visual sequence and the statement in §4.1 that numbered position is the on-screen position.
-**30 November 2026 (still later):** On-screen order only. Item numbers are unchanged. Item 11, Control de subidas de precios, stands immediately below Item 7, Valorización del proyecto. The visual sequence at the end of this document supersedes the earlier 30 November visual sequence. Item 9 stays immediately below Item 6.
+**30 November 2026 (still later):** On-screen order only. Item numbers are unchanged. Item 11, Subidas de precios, stands immediately below Item 7, Valorización del proyecto. The visual sequence at the end of this document supersedes the earlier 30 November visual sequence. Item 9 stays immediately below Item 6.
 **30 November 2026 (once more):** On-screen order only. Item numbers are unchanged. Item 13, Control de referidos, stands immediately below Item 14, Control de promociones. The visual sequence at the end of this document supersedes the “still later” sequence. Item 9 stays immediately below Item 6. Item 11 stays immediately below Item 7.
 **30 November 2026 (again):** On-screen order only. Item numbers are unchanged. Item 12, F&F y casos especiales, stands immediately below Item 14, Control de promociones. Item 13 follows Item 12. The visual sequence at the end of this document supersedes the “once more” sequence. Item 9 stays immediately below Item 6. Item 11 stays immediately below Item 7.
 **30 November 2026 (following):** On-screen order only. Item numbers are unchanged. Item 13, Control de referidos, stands immediately below Item 14, Control de promociones. Item 12, F&F y casos especiales, follows Item 13. The visual sequence at the end of this document supersedes the “again” sequence. Item 9 stays immediately below Item 6. Item 11 stays immediately below Item 7.
@@ -218,7 +218,7 @@ The left rail scrolls to these same items in this same order.
 | 8 | Desistimientos - Reembolsos, retención de reembolso y valorización de proyectos | Canonical three-level pattern (Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing Member Columns). See precise spec below (§4.1.5). One series at a time, U or Q, by project and by torre. |
 | 9 | Tasa de conversión | Canonical three-level names (Compact Hero + Expanded Hero + Project Bands with Project KPI Cards + Project Detail Cards). See precise spec below (§4.1.10). Compact Hero: Standardized Leakage KPI on the combined 8-stage funnel of all active and selected projects. Expanded Hero: that combined funnel, numbers on or above the columns, each percent white on a dark gray arrow vertically centered between the columns. Each Project KPI Card: that project’s Standardized Leakage KPI (bottleneck stage and a colored Z-score pill; do not show “X Reserva”). The pill color is green, amber, or red (§4.1.10). The color’s meaning is not written on the screen. Each Project Detail Card: that project’s 8-stage funnel, each percent white on a dark gray arrow vertically centered between the columns, stage names one horizontal line under the bars in the Principal torre type, as wide as the column plus the following percentage, longest prefix that fits, no ellipsis. Asesor changes the Compact Hero, the Expanded Hero funnel, and every Project Band. The last stage is Reserva. The screen never shows “Won”, “Ganado”, or “Tasa de ganados”. |
 | 10 | Control de descuentos | Canonical three-level pattern (Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing Member Columns). See precise spec below (§4.1.6). One series at a time, U or Q, by project and by torre. A click on an Expanded Hero project column opens that project’s discounted sales in a drawer. |
-| 11 | Control de subidas de precios | Canonical three-level pattern (Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing Member Columns). See precise spec below (§4.1.7). One series at a time, U or Q, by project and by torre. |
+| 11 | Subidas de precios | Canonical three-level pattern (Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing Member Columns). See precise spec below (§4.1.7). One series at a time, U or Q, by project and by torre. |
 | 12 | F&F y casos especiales | Canonical three-level pattern (Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing Member Columns). See precise spec below (§4.1.8). Count of marked sales by project and by torre. A click on an Expanded Hero project column opens that project’s cases in a drawer. |
 | 13 | Control de referidos | Canonical three-level pattern (Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing Member Columns). Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing ordinary Member Columns by tipo de referido. See precise spec below (§4.1.12). This item is not a filter on the canales chart. |
 | 14 | Control de promociones | Canonical three-level pattern (Compact Hero + Expanded Hero with Project Summary Columns + Project Bands with Project KPI Cards + Project Detail Cards containing Member Columns). See precise spec below (§4.1.9). One series at a time, U or Q, by project and by torre. A click on an Expanded Hero project column opens that project’s promotions in a drawer. |
@@ -634,10 +634,10 @@ A sale that names no torre stays in the project total, in the hero, and in the d
 - Headings are the Item Title, “Todos los Proyectos”, the project names, the torre labels, the toggle labels U and Q, and, inside the drawer, the project name and “Cerrar”.  
 - The default view is the hierarchical snapshot on U.
 
-#### 4.1.7 Precise visual spec — Item 11: Control de subidas de precios
+#### 4.1.7 Precise visual spec — Item 11: Subidas de precios
 
 **Item Title**  
-Control de subidas de precios
+Subidas de precios
 
 **Decision**  
 23 November 2026. This item follows the canonical three-level pattern. The page implements this spec.
@@ -1141,7 +1141,7 @@ Checklist pending. Will follow the same 0-click single-page pattern once receive
 ## 7. Acceptance Criteria (Ventas first)
 
 - [ ] Ventas is a single scrollable page; former sub-page content appears as visual bands, not separate URLs.
-- [ ] Ventas checklist numbers stay 1 through 14. On screen, the order is the latest 30 November 2026 visual sequence: Item 9, Tasa de conversión, stands immediately below Item 6, Composición del inventario por estado y por torre; Item 11, Control de subidas de precios, stands immediately below Item 7, Valorización del proyecto; Item 12, F&F y casos especiales, stands immediately below Item 14, Control de promociones, and Item 13, Control de referidos, stands immediately below Item 12. The left rail follows that on-screen order.
+- [ ] Ventas checklist numbers stay 1 through 14. On screen, the order is the latest 30 November 2026 visual sequence: Item 9, Tasa de conversión, stands immediately below Item 6, Composición del inventario por estado y por torre; Item 11, Subidas de precios, stands immediately below Item 7, Valorización del proyecto; Item 12, F&F y casos especiales, stands immediately below Item 14, Control de promociones, and Item 13, Control de referidos, stands immediately below Item 12. The left rail follows that on-screen order.
 - [ ] All 14 Operativo checklist items are visible as charts or high-density visuals without clicking.
 - [ ] All 14 Ventas Operativo items use the canonical three-level names in §2.1 and the pattern in §3, except Item 7, which uses the full-width list-value line in the amended §4.1.4. Item 6’s Compact Hero and Project KPI Cards show the five horizontal waterfall bars, with no Total row. Item 6’s Expanded Hero shows five status columns on each project card. Item 6’s Project Detail Cards show five status blocks with one torre column inside each block (§4.1.3). Item 9’s Compact Hero and Project KPI Cards show the Standardized Leakage KPI. Item 9’s Expanded Hero and Project Detail Cards show the 8-stage funnel (§4.1.10).
 - [ ] Exception language is not allowed, except the explicit lock on Item 5 (§4.2.1), Item 6 (§4.1.3), Item 7 (§4.1.4, amended 30 November 2026), and Item 9 (§4.1.10).
@@ -1202,42 +1202,42 @@ This change affects visual order only. The 30 November 2026 visual sequence belo
 #### Visual order update (30 November 2026)
 Item numbers are unchanged. This is on-screen order only. Item 9, Tasa de conversión, stands immediately below Item 6, Composición del inventario por estado y por torre. Nothing else moves.
 
-1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 8 Desistimientos → 10 Control de descuentos → 11 Control de subidas de precios → 12 F&F y casos especiales → 13 Control de referidos → 14 Control de promociones.
+1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 8 Desistimientos → 10 Control de descuentos → 11 Subidas de precios → 12 F&F y casos especiales → 13 Control de referidos → 14 Control de promociones.
 
 Item 4 stays off the page. The §4.1 table keeps checklist numbers. The left rail follows this on-screen order. The next visual sequence supersedes this one.
 
 #### Visual order update (30 November 2026, still later)
-Item numbers are unchanged. This is on-screen order only. Item 11, Control de subidas de precios, stands immediately below Item 7, Valorización del proyecto. Item 9 stays immediately below Item 6. Nothing else moves.
+Item numbers are unchanged. This is on-screen order only. Item 11, Subidas de precios, stands immediately below Item 7, Valorización del proyecto. Item 9 stays immediately below Item 6. Nothing else moves.
 
-1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Control de subidas de precios → 8 Desistimientos → 10 Control de descuentos → 12 F&F y casos especiales → 13 Control de referidos → 14 Control de promociones.
+1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Subidas de precios → 8 Desistimientos → 10 Control de descuentos → 12 F&F y casos especiales → 13 Control de referidos → 14 Control de promociones.
 
 Item 4 stays off the page. The §4.1 table keeps checklist numbers. The left rail follows this on-screen order. The next visual sequence supersedes this one.
 
 #### Visual order update (30 November 2026, once more)
 Item numbers are unchanged. This is on-screen order only. Item 13, Control de referidos, stands immediately below Item 14, Control de promociones. Item 9 stays immediately below Item 6. Item 11 stays immediately below Item 7. Nothing else moves.
 
-1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Control de subidas de precios → 8 Desistimientos → 10 Control de descuentos → 12 F&F y casos especiales → 14 Control de promociones → 13 Control de referidos.
+1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Subidas de precios → 8 Desistimientos → 10 Control de descuentos → 12 F&F y casos especiales → 14 Control de promociones → 13 Control de referidos.
 
 Item 4 stays off the page. The §4.1 table keeps checklist numbers. The left rail follows this on-screen order. The next visual sequence supersedes this one.
 
 #### Visual order update (30 November 2026, again)
 Item numbers are unchanged. This is on-screen order only. Item 12, F&F y casos especiales, stands immediately below Item 14, Control de promociones. Item 13, Control de referidos, follows Item 12. Item 9 stays immediately below Item 6. Item 11 stays immediately below Item 7. Nothing else moves.
 
-1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Control de subidas de precios → 8 Desistimientos → 10 Control de descuentos → 14 Control de promociones → 12 F&F y casos especiales → 13 Control de referidos.
+1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Subidas de precios → 8 Desistimientos → 10 Control de descuentos → 14 Control de promociones → 12 F&F y casos especiales → 13 Control de referidos.
 
 Item 4 stays off the page. The §4.1 table keeps checklist numbers. The left rail follows this on-screen order. The next visual sequence supersedes this one.
 
 #### Visual order update (30 November 2026, following)
 Item numbers are unchanged. This is on-screen order only. Item 13, Control de referidos, stands immediately below Item 14, Control de promociones. Item 12, F&F y casos especiales, follows Item 13. Item 9 stays immediately below Item 6. Item 11 stays immediately below Item 7. Nothing else moves.
 
-1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Control de subidas de precios → 8 Desistimientos → 10 Control de descuentos → 14 Control de promociones → 13 Control de referidos → 12 F&F y casos especiales.
+1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Subidas de precios → 8 Desistimientos → 10 Control de descuentos → 14 Control de promociones → 13 Control de referidos → 12 F&F y casos especiales.
 
 Item 4 stays off the page. The §4.1 table keeps checklist numbers. The left rail follows this on-screen order. The next visual sequence supersedes this one.
 
 #### Visual order update (30 November 2026, next)
 Item numbers are unchanged. This is on-screen order only. Item 13, Control de referidos, stands immediately below Item 12, F&F y casos especiales. Item 12 stays immediately below Item 14, Control de promociones. Item 9 stays immediately below Item 6. Item 11 stays immediately below Item 7. Nothing else moves.
 
-1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Control de subidas de precios → 8 Desistimientos → 10 Control de descuentos → 14 Control de promociones → 12 F&F y casos especiales → 13 Control de referidos.
+1 Ventas totales → 2 Objetivos de ventas → 5 Split de ventas por modelo → 6 Composición del inventario por estado y por torre → 9 Tasa de conversión → 3 Status de ventas → 7 Valorización del proyecto → 11 Subidas de precios → 8 Desistimientos → 10 Control de descuentos → 14 Control de promociones → 12 F&F y casos especiales → 13 Control de referidos.
 
 Item 4 stays off the page. The §4.1 table keeps checklist numbers. The left rail follows this on-screen order.
 
